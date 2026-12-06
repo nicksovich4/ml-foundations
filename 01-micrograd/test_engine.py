@@ -4,10 +4,10 @@ from engine import Value
 def test_add():
     a = Value(2.0)
     b = Value(-3.0)
-    sum = a + b
-    assert sum.data == -1.0
-    assert sum._prev == set((a, b))
-    assert sum._op == '+'
+    s = a + b
+    assert s.data == -1.0
+    assert s._prev == {a, b}
+    assert s._op == '+'
 
 
 def test_mul():
@@ -15,5 +15,5 @@ def test_mul():
     b = Value(-3.0)
     product = a * b
     assert product.data == -6.0
-    assert product._prev == set((a, b))
+    assert product._prev == {a, b}
     assert product._op == '*'
