@@ -13,7 +13,7 @@ $$f(x) = 3x^2 - 4x + 5 \quad\Rightarrow\quad f'(x) = 6x - 4$$
 
 At x = 2/3 the slope is zero: the bottom of the parabola (a minimum, since the x² coefficient is positive).
 
-i## Forward difference (h = 1e-4)
+## Forward difference (h = 1e-4)
 
 | x | exact | numerical | error |
 |---|-------|-----------|-------|
