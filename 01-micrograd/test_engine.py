@@ -61,3 +61,33 @@ def test_tanh_backward():
     y._backward()
     t._backward()
     assert x.grad == 2 * (1 - t.data**2)
+
+
+def test_backward_neuron():
+    x1, x2 = Value(2.0), Value(0.0)
+    w1, w2 = Value(-3.0), Value(1.0)
+    b = Value(6.8813735870195432)
+    n = x1 * w1 + x2 * w2 + b
+    o = n.tanh()
+    o.backward()
+    # assert x1, w1, x2, w2, b grads match your board (use pytest.approx)
+    assert x1.grad == pytest.approx(-1.5)
+    assert w1.grad == pytest.approx(1)
+    assert x2.grad == pytest.approx(0.5)
+    assert w2.grad == pytest.approx(0)
+    assert b.grad == pytest.approx(0.5)
+
+
+def test_backward_add_same_node_twice():
+    a = Value(3.0)
+    b = a + a
+    b.backward()
+    assert a.grad == 2
+
+
+def test_backward_shared_node():
+    x = Value(0.5)
+    h = x.tanh()
+    y = h + h * Value(2.0)
+    y.backward()
+    assert x.grad == pytest.approx(3 * (1 - h.data**2))
