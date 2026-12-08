@@ -10,7 +10,7 @@ class Value:
         self._op = _op
 
     def __repr__(self):
-        return f"Value(data={self.data})"
+        return f"Value(data={self.data}, grad={self.grad})"
 
     def __add__(self, other):
         out = Value(self.data + other.data, (self, other), "+")
