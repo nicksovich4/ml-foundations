@@ -13,6 +13,7 @@ class Value:
         return f"Value(data={self.data}, grad={self.grad})"
 
     def __add__(self, other):
+        other = other if isinstance(other, Value) else Value(other)
         out = Value(self.data + other.data, (self, other), "+")
 
         def _backward():
@@ -22,7 +23,11 @@ class Value:
         out._backward = _backward
         return out
 
+    def __radd__(self, other):
+        return self + other
+
     def __mul__(self, other):
+        other = other if isinstance(other, Value) else Value(other)
         out = Value(self.data * other.data, (self, other), "*")
 
         def _backward():
@@ -32,6 +37,9 @@ class Value:
         out._backward = _backward
         return out
 
+    def __rmul__(self, other):
+        return self * other
+
     def tanh(self):
         out = Value(math.tanh(self.data), (self,), "tanh")
 
@@ -40,6 +48,41 @@ class Value:
 
         out._backward = _backward
         return out
+
+    def exp(self):
+        out = Value(math.exp(self.data), (self,), "exp")
+
+        def _backward():
+            self.grad += out.grad * out.data
+
+        out._backward = _backward
+        return out
+
+    def __pow__(self, k):
+        assert isinstance(k, (int, float)), "only float/int exponents supported"
+
+        out = Value(self.data**k, (self,), f"**{k}")
+
+        def _backward():
+            self.grad += out.grad * k * self.data ** (k - 1)
+
+        out._backward = _backward
+        return out
+
+    def __neg__(self):
+        return self * -1
+
+    def __sub__(self, other):
+        return self + -(other)
+
+    def __rsub__(self, other):
+        return -self + other
+
+    def __truediv__(self, other):
+        return self * other**-1
+
+    def __rtruediv__(self, other):
+        return self**-1 * other
 
     def backward(self):
         topo = []
