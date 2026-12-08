@@ -17,3 +17,7 @@ def test_mul():
     assert product.data == -6.0
     assert product._prev == {a, b}
     assert product._op == '*'
+
+def test_grad():
+    a = Value(2.0)
+    assert a.grad == 0
