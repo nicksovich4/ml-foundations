@@ -1,5 +1,5 @@
+import pytest
 from engine import Value
-
 
 def test_add():
     a = Value(2.0)
@@ -21,3 +21,10 @@ def test_mul():
 def test_grad():
     a = Value(2.0)
     assert a.grad == 0
+
+def test_tanh():
+    a = Value(2.0)
+    t = a.tanh()
+    assert t.data == pytest.approx(0.96402758007)
+    assert t._prev == {a}
+    assert t._op == 'tanh'
