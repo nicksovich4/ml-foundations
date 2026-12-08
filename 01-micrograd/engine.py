@@ -20,5 +20,5 @@ class Value:
         return out
 
     def tanh(self):
-        out = Value(math.tanh(self.data), {self}, "tanh")
+        out = Value(math.tanh(self.data), (self,), "tanh")
         return out
