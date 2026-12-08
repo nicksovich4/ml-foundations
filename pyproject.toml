@@ -17,3 +17,6 @@ dev = [
     "ruff>=0.17.6",
     "torch>=2.15.0",
 ]
+
+[tool.ruff.lint]
+extend-select = ["I"]
