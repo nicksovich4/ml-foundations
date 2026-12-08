@@ -56,9 +56,20 @@ Each operation attaches a closure, `out._backward`, that pushes `out.grad` to it
 
 Gradients use `+=` because a value used in several places gets the sum of the gradients from each path (the multivariable chain rule): d(a + a)/da = 2. That's also why `grad` starts at 0.
 
+## More operations
+
+- Plain numbers: wrap `other` in a `Value` if it isn't one, so `a + 1` and `a * 2` work.
+- `__radd__` / `__rmul__`: for `2 * a`, Python tries `int.__mul__` first, then falls back to `a.__rmul__(2)`. Safe to swap order because + and * are commutative.
+- `exp`: local derivative is eˣ itself, so backward reuses `out.data`.
+- `__pow__` (plain-number k): local derivative k · xᵏ⁻¹.
+- `-a = a * -1`, `a - b = a + (-b)`, `a / b = a * b**-1`: no new backward logic.
+- Check: tanh built as (e²ˣ − 1)/(e²ˣ + 1) gives the same value and gradient as the direct `tanh`. Two different graphs agreeing is strong evidence every op's backward is right.
+
 ## What I got wrong
 - First attempt: used each node's own value as its local derivative, and multiplied by the next node's value instead of its gradient. ([first attempt](img/backprop-first-attempt-incorrect.jpg))
 - `*` backward: gave `other` its own value instead of `self.data` (the same "other input" mix-up, now in code).
 - `tanh` backward: added only 1 − t², forgetting × `out.grad`. Invisible when tanh is the last node (out.grad = 1); caught by putting tanh mid-graph.
 - Topological sort: `visited.add` and `append` were outside the `if`, so shared nodes were added twice and their gradients came out too large. The result depended on set iteration order, so the bug was nondeterministic.
 - Test expectations: asserted d(a + a)/da = 1 (it's 2), and left out the ×3 from two paths for the shared node. Lesson: write expected values as formulas, not hand-computed numbers.
+- `__rsub__` / `__rtruediv__` returned `other - self` / `other / self`, which call the same reversed method again: infinite recursion. Rewrote them with ops `Value` handles directly (`-self + other`, `self**-1 * other`).
+- Again computed test expectations by hand and got four wrong (signs, 1/a vs 1/b). Write expected values as formulas.
