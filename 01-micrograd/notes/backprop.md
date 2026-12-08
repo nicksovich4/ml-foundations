@@ -45,5 +45,20 @@ Only the output o is needed, which the forward pass already computed.
 
 Why w2's gradient is 0: w2 feeds a multiplication with x2, so do/dw2 = do/d(x2w2) · x2 = 0.5 · 0 = 0. Because x2 = 0, changing w2 has no effect on o, so w2 gets no learning signal from this input. Gradient descent won't update it until it sees an example where x2 ≠ 0.
 
+## Automating backprop
+
+Each operation attaches a closure, `out._backward`, that pushes `out.grad` to its inputs using the local rule:
+- `+`: `self.grad += out.grad`, `other.grad += out.grad`
+- `*`: `self.grad += other.data * out.grad`, `other.grad += self.data * out.grad`
+- `tanh`: `self.grad += (1 - out.data**2) * out.grad`
+
+`backward()` builds a topological order with a depth-first search (visit inputs first, then append the node; a `visited` set prevents duplicates), sets `self.grad = 1`, then calls `_backward` on each node in reverse order. Reverse order guarantees a node's gradient is complete before it's passed on.
+
+Gradients use `+=` because a value used in several places gets the sum of the gradients from each path (the multivariable chain rule): d(a + a)/da = 2. That's also why `grad` starts at 0.
+
 ## What I got wrong
 - First attempt: used each node's own value as its local derivative, and multiplied by the next node's value instead of its gradient. ([first attempt](img/backprop-first-attempt-incorrect.jpg))
+- `*` backward: gave `other` its own value instead of `self.data` (the same "other input" mix-up, now in code).
+- `tanh` backward: added only 1 − t², forgetting × `out.grad`. Invisible when tanh is the last node (out.grad = 1); caught by putting tanh mid-graph.
+- Topological sort: `visited.add` and `append` were outside the `if`, so shared nodes were added twice and their gradients came out too large. The result depended on set iteration order, so the bug was nondeterministic.
+- Test expectations: asserted d(a + a)/da = 1 (it's 2), and left out the ×3 from two paths for the shared node. Lesson: write expected values as formulas, not hand-computed numbers.
