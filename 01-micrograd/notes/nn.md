@@ -48,6 +48,9 @@ The board example's bias, 6.8813…, is 6 + ln(1 + √2): it makes n = ln(1 + �
 
 A loss of 0.0001 on 4 examples is memorization; with no held-out data there's no evidence of generalization.
 
+## Gradient check against PyTorch
+`test_vs_torch.py` builds the same graph in micrograd and in PyTorch (float64, `requires_grad=True` on the inputs only) and asserts that values and gradients match to 1e-6: the neuron, plus a compound expression using +, *, pow, -, exp, / and tanh with a reused input. Hand-computed tests check against my own arithmetic; this checks against an independent, trusted implementation.
+
 ## What I got wrong
 - Created weights and bias as plain floats: they can't hold gradients, so nothing would learn.
 - Used `math.tanh`, which returns a float and breaks the graph. Anything that needs a gradient must stay a `Value` end to end (same failure as `.item()` or converting to NumPy mid-computation in PyTorch).
@@ -62,3 +65,7 @@ A loss of 0.0001 on 4 examples is memorization; with no held-out data there's no
 - Loss: `sum(y - pred)` without squaring lets errors cancel.
 - Predicted the loss would drop "by less than the step size" without reasoning; the estimate is ΔL ≈ −lr · Σ grad².
 - Read lr = 0.5 as "goes quickly to near zero" and missed that the loss went up at step 2.
+
+- PyTorch test: three assertions compared a value to itself (`w1.grad == approx(w1.grad)`), so they could never fail. Check that a test fails when the code is broken.
+- Passed tensors to `pytest.approx` without `.item()` (TypeError: iteration over a 0-d tensor).
+- Compared the output's `.grad` (always 1.0) with torch's output value, instead of `.data`.
