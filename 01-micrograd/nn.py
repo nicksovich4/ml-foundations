@@ -55,3 +55,7 @@ class MLP:
 
     def __repr__(self):
         return f"MLP of [{', '.join(str(layer) for layer in self.layers)}]"
+
+    def zero_grad(self):
+        for p in self.parameters():
+            p.grad = 0

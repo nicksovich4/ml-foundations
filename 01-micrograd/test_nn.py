@@ -4,6 +4,7 @@ import random
 import pytest
 from engine import Value
 from nn import MLP, Layer, Neuron
+from train import train, xs, ys
 
 
 def test_neuron_output_range():
@@ -57,3 +58,21 @@ def test_mlp_output_and_grads():
     assert -1 <= out.data <= 1
     for p in mlp.parameters():
         assert p.grad != 0.0
+
+
+def test_zero_grad():
+    random.seed(0)
+    mlp = MLP(3, [4, 4, 1])
+    mlp([1.0, -2.0, 0.5]).backward()
+    mlp.zero_grad()
+    for p in mlp.parameters():
+        assert p.grad == 0.0
+
+
+def test_training_reduces_loss():
+    random.seed(0)
+    mlp = MLP(3, [4, 4, 1])
+    losses = train(mlp, xs, ys, steps=20)
+    final_loss = losses[len(losses) - 1]
+    first_loss = losses[0]
+    assert final_loss < 0.5 * first_loss
