@@ -51,6 +51,13 @@ A loss of 0.0001 on 4 examples is memorization; with no held-out data there's no
 ## Gradient check against PyTorch
 `test_vs_torch.py` builds the same graph in micrograd and in PyTorch (float64, `requires_grad=True` on the inputs only) and asserts that values and gradients match to 1e-6: the neuron, plus a compound expression using +, *, pow, -, exp, / and tanh with a reused input. Hand-computed tests check against my own arithmetic; this checks against an independent, trusted implementation.
 
+## Moons
+- `make_moons(200, noise=0.1)`, labels mapped to ±1, first 150 train / last 50 test (make_moons shuffles).
+- Loss switched to mean squared error: a summed loss scales with dataset size, and so do the gradients. Default lr raised 0.05 → 0.2 so the tiny dataset trains identically.
+- lr 0.2, 20 steps: 94.7% train, 100% test, but the loss bounced (overshoot).
+- lr 0.1, 100 steps: smooth decrease to 0.043; 99.3% train, 100% test; ~0.8 s/step in pure Python.
+- 100% on 50 test points isn't proof of perfection: one error moves it 2 points, and zero errors in 50 gives a 95% upper bound of ~6% error (rule of three).
+
 ## What I got wrong
 - Created weights and bias as plain floats: they can't hold gradients, so nothing would learn.
 - Used `math.tanh`, which returns a float and breaks the graph. Anything that needs a gradient must stay a `Value` end to end (same failure as `.item()` or converting to NumPy mid-computation in PyTorch).
@@ -65,7 +72,8 @@ A loss of 0.0001 on 4 examples is memorization; with no held-out data there's no
 - Loss: `sum(y - pred)` without squaring lets errors cancel.
 - Predicted the loss would drop "by less than the step size" without reasoning; the estimate is ΔL ≈ −lr · Σ grad².
 - Read lr = 0.5 as "goes quickly to near zero" and missed that the loss went up at step 2.
-
 - PyTorch test: three assertions compared a value to itself (`w1.grad == approx(w1.grad)`), so they could never fail. Check that a test fails when the code is broken.
 - Passed tensors to `pytest.approx` without `.item()` (TypeError: iteration over a 0-d tensor).
 - Compared the output's `.grad` (always 1.0) with torch's output value, instead of `.data`.
+- Moons with a summed loss: lr 0.2 took a ~37x-too-big step, tanh saturated (derivative ≈ 0), and the network got stuck predicting one class. Diagnosed from the numbers: loss exactly 300 = 75 × 4, accuracy exactly 50%.
+- `accuracy()`: wrote `def f(a, b) = ...` (not Python) and compared a `Value` with `>` (needs `.data`).

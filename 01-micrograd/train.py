@@ -17,12 +17,12 @@ ys = [1.0, -1.0, -1.0, 1.0]
 # ys are the target outputs
 # steps is how many times to run the 4-step loop
 # lr is learning rate
-def train(model, xs, ys, steps=20, lr=0.05):
+def train(model, xs, ys, steps=20, lr=0.2):
     losses = []
     for step in range(steps):
         # forward: predictions, then loss = sum of squared errors
         predictions = [model(x) for x in xs]
-        loss = sum((yi - predi) ** 2 for yi, predi in zip(ys, predictions))
+        loss = sum((yi - predi) ** 2 for yi, predi in zip(ys, predictions)) / len(ys)
 
         # zero_grad
         model.zero_grad()

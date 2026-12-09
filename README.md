@@ -12,7 +12,7 @@ I use ML frameworks every day. For my own understanding, I am rebuilding them un
 ## Log
 | # | Built | Result | Folder |
 |---|-------|--------|--------|
-| 01 | micrograd: scalar autograd + MLP | in progress | [01-micrograd](01-micrograd) |
+| 01 | micrograd: scalar autograd + MLP | grads match PyTorch; moons 99% train / 100% test | [01-micrograd](01-micrograd) |
 
 ## Run
 ```bash
