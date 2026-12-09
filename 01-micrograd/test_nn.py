@@ -3,7 +3,7 @@ import random
 
 import pytest
 from engine import Value
-from nn import Neuron
+from nn import MLP, Layer, Neuron
 
 
 def test_neuron_output_range():
@@ -30,3 +30,30 @@ def test_neuron_matches_board():
     assert n.b.grad == pytest.approx(0.5)
     assert n.w[0].grad == pytest.approx(1.0)
     assert n.w[1].grad == pytest.approx(0.0)
+
+
+def test_layer_output_count():
+    random.seed(0)
+    layer = Layer(3, 4)
+    out = layer([1.0, -2.0, 0.5])
+    assert len(out) == 4
+
+
+def test_mlp_parameter_count():
+    random.seed(0)
+    mlp = MLP(3, [4, 4, 1])
+    # (nin + 1) * nout for each layer.
+    # this should be nin, nouts = (3,4), (4,4) and (4,1)
+    # and nin+1, nouts = (4,4), (5, 4) and (5, 1).
+    # so 4*4 + 5*4 + 5*1 = 16 + 20 + 5 = 41
+    assert len(mlp.parameters()) == 41
+
+
+def test_mlp_output_and_grads():
+    random.seed(0)
+    mlp = MLP(3, [4, 4, 1])
+    out = mlp([1.0, -2.0, 0.5])
+    out.backward()
+    assert -1 <= out.data <= 1
+    for p in mlp.parameters():
+        assert p.grad != 0.0
