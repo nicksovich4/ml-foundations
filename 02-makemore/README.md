@@ -18,7 +18,7 @@ uv run python 02-makemore/nn_bigram.py
 ## Results
 - Uniform baseline (every character 1/27): NLL = log 27 = 3.2958 (perplexity 27).
 - Counting bigram model, measured on the training names: NLL = 2.4541 (perplexity e^2.4541 ≈ 11.6). Knowing the previous character cuts the effective choices from 27 to about 12.
-- Held-out (random 90/10 split, add-1 smoothing): NLL = TODO.
+- Held-out (random 90/10 split, add-1 smoothing): NLL = 2.4580, barely above the training NLL, so the model hardly overfits.
 - Neural-net bigram: TODO (should match the counting model).
 - Sample names: cexze, momasurailezitynn, konimittain, llayn, ka. Locally plausible, but one character of context can't track length or structure.
 
