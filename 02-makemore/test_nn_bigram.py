@@ -3,8 +3,8 @@ import math
 import pytest
 import torch
 import torch.nn.functional as F
-from bigram import build_vocab, load_words
-from nn_bigram import build_dataset, forward, loss_fn
+from bigram import build_vocab, count_bigrams, load_words, nll, to_probs
+from nn_bigram import build_dataset, forward, loss_fn, train
 
 
 @pytest.fixture(scope="module")
@@ -74,5 +74,14 @@ def test_loss_zero_weights_is_log27(dataset):
     assert loss_fn(probs, ys) == pytest.approx(math.log(27))
 
 
-# Later, loss_fn() exists:
-# - test_training_matches_counting: after training, loss is close to 2.454
+def test_training_matches_counting(words, stoi, dataset):
+    xs, ys = dataset
+    count_nll = nll(to_probs(count_bigrams(words, stoi)), words, stoi)
+
+    g = torch.Generator().manual_seed(2147483647)
+    W = torch.randn((27, 27), generator=g, requires_grad=True)
+    losses = train(W, xs, ys, steps=200, lr=50)
+
+    assert losses[-1] < losses[0]
+    assert abs(losses[-1] - count_nll) < 0.05
+    assert losses[-1] >= count_nll - 1e-3

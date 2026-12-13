@@ -33,8 +33,16 @@ def loss_fn(probs, ys):
 
 
 def train(W, xs, ys, steps, lr):
-    # later: forward, W.grad = None, backward, update; return losses
-    pass
+    losses = []
+    for _ in range(steps):
+        # forward, W.grad = None, backward, update; return losses
+        probs = forward(W, xs)
+        loss = loss_fn(probs, ys)
+        W.grad = None
+        loss.backward()
+        W.data -= lr * W.grad
+        losses.append(loss.item())
+    return losses
 
 
 if __name__ == "__main__":
