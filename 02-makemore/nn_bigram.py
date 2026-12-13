@@ -49,8 +49,11 @@ if __name__ == "__main__":
     words = load_words()
     stoi, itos = build_vocab(words)
     xs, ys = build_dataset(words, stoi)
-    print(f"examples: {xs.shape[0]}")  # expect 228,146
+    print(f"examples: {xs.shape[0]}")
 
-    xenc = F.one_hot(xs, num_classes=27).float()
-    print(f"xenc shape: {xenc.shape}")  # predict first
-    print(f"each row sums to 1: {bool((xenc.sum(1) == 1).all())}")
+    g = torch.Generator().manual_seed(2147483647)
+    W = torch.randn((27, 27), generator=g, requires_grad=True)
+    losses = train(W, xs, ys, steps=200, lr=50)
+    for step in range(0, len(losses), 20):
+        print(f"step {step:3d}  loss {losses[step]:.4f}")
+    print(f"final loss: {losses[-1]:.4f}  (counting model: 2.4541)")
