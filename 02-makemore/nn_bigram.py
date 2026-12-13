@@ -25,8 +25,11 @@ def forward(W, xs):
 
 
 def loss_fn(probs, ys):
-    # later: average NLL of the correct next character
-    pass
+    # average NLL of the correct next character
+    correct_probs = probs[torch.arange(len(ys)), ys]
+    neg_log = -correct_probs.log()
+    mean = neg_log.mean()
+    return mean
 
 
 def train(W, xs, ys, steps, lr):

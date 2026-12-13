@@ -1,8 +1,10 @@
+import math
+
 import pytest
 import torch
 import torch.nn.functional as F
 from bigram import build_vocab, load_words
-from nn_bigram import build_dataset, forward
+from nn_bigram import build_dataset, forward, loss_fn
 
 
 @pytest.fixture(scope="module")
@@ -66,10 +68,11 @@ def test_zero_weights_give_uniform(dataset):
     assert torch.allclose(probs, torch.full_like(probs, 1 / 27))
 
 
-# def test_loss_zero_weights_is_log27(dataset):
-#     xs, ys = dataset
-#     probs = forward(torch.zeros(27, 27), xs)
-#     assert loss_fn(probs, ys) == pytest.approx(math.log(27))
+def test_loss_zero_weights_is_log27(dataset):
+    xs, ys = dataset
+    probs = forward(torch.zeros(27, 27), xs)
+    assert loss_fn(probs, ys) == pytest.approx(math.log(27))
+
 
 # Later, loss_fn() exists:
 # - test_training_matches_counting: after training, loss is close to 2.454
