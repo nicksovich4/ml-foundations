@@ -1,6 +1,6 @@
 # 02 — makemore (bigram)
 
-A character-level bigram language model on a dataset of names, written from memory after Andrej Karpathy's [makemore](https://github.com/karpathy/makemore) and his Zero to Hero lecture on it (TODO: link the video).
+A character-level bigram language model on a dataset of names, written from memory after Andrej Karpathy's [makemore](https://github.com/karpathy/makemore) and his Zero to Hero lecture on it [video is here](https://www.youtube.com/watch?v=PaCmpygFfXo).
 
 ## What's here
 - `bigram.py`: counting model (bigram counts → probabilities → sampling, NLL loss)
