@@ -2,7 +2,7 @@ import itertools
 
 import torch
 import torch.nn.functional as F
-from bigram import build_vocab, load_words
+from bigram import build_vocab, load_words, to_probs
 
 
 def build_dataset(words, stoi):
@@ -16,8 +16,12 @@ def build_dataset(words, stoi):
 
 
 def forward(W, xs):
-    # later: one-hot -> logits -> softmax probs
-    pass
+    # one-hot -> logits -> softmax probs
+    xenc = F.one_hot(xs, num_classes=27).float()
+    logits = xenc @ W  # mutliply xenc by W
+    counts = logits.exp()
+    probs = to_probs(counts, smoothing=0)
+    return probs
 
 
 def loss_fn(probs, ys):

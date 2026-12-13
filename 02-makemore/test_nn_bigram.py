@@ -1,7 +1,8 @@
 import pytest
+import torch
 import torch.nn.functional as F
 from bigram import build_vocab, load_words
-from nn_bigram import build_dataset
+from nn_bigram import build_dataset, forward
 
 
 @pytest.fixture(scope="module")
@@ -17,6 +18,12 @@ def stoi(words):
 @pytest.fixture(scope="module")
 def dataset(words, stoi):
     return build_dataset(words, stoi)
+
+
+@pytest.fixture(scope="module")
+def W():
+    g = torch.Generator().manual_seed(2147483647)
+    return torch.randn((27, 27), generator=g)
 
 
 def test_dataset_size(words, dataset):
@@ -39,8 +46,30 @@ def test_one_hot_shape_and_rows(dataset):
         assert row.sum() == 1.0
 
 
-# Later, once forward() and loss_fn() exist:
-# - test_probs_rows_sum_to_one: forward(W, xs) rows each sum to 1
-# - test_zero_weights_give_uniform: with W = torch.zeros(27, 27), the loss
-#   should equal math.log(27). Predict why before Karpathy gets there.
+def test_forward_shape_and_rows_sum_to_one(dataset, W):
+    xs, _ = dataset
+    probs = forward(W, xs)
+    assert probs.shape == (len(xs), 27)
+    assert torch.allclose(probs.sum(1), torch.ones(len(xs)))
+
+
+def test_forward_matches_softmax(dataset, W):
+    xs, _ = dataset
+    xenc = F.one_hot(xs, num_classes=27).float()
+    expected = F.softmax(xenc @ W, dim=1)
+    assert torch.allclose(forward(W, xs), expected)
+
+
+def test_zero_weights_give_uniform(dataset):
+    xs, _ = dataset
+    probs = forward(torch.zeros(27, 27), xs)
+    assert torch.allclose(probs, torch.full_like(probs, 1 / 27))
+
+
+# def test_loss_zero_weights_is_log27(dataset):
+#     xs, ys = dataset
+#     probs = forward(torch.zeros(27, 27), xs)
+#     assert loss_fn(probs, ys) == pytest.approx(math.log(27))
+
+# Later, loss_fn() exists:
 # - test_training_matches_counting: after training, loss is close to 2.454
