@@ -4,7 +4,7 @@ A character-level bigram language model on a dataset of names, written from memo
 
 ## What's here
 - `bigram.py`: counting model (bigram counts → probabilities → sampling, NLL loss)
-- `nn_bigram.py` (coming next): the same model as a one-layer neural net trained by gradient descent
+- `nn_bigram.py` (in progress): the same model as a one-layer neural net trained by gradient descent. Done so far: dataset of (current, next) character indices, one-hot encoding, and the forward pass (logits = one-hot @ W, then softmax), tested against `F.softmax` and against uniform output when W = 0. Next: loss and training.
 - `test_bigram.py`: tests
 - `notes/`: derivations and what I got wrong
 
