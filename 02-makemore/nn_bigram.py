@@ -32,12 +32,12 @@ def loss_fn(probs, ys):
     return mean
 
 
-def train(W, xs, ys, steps, lr):
+def train(W, xs, ys, steps, lr, reg=0.0):
     losses = []
     for _ in range(steps):
         # forward, W.grad = None, backward, update; return losses
         probs = forward(W, xs)
-        loss = loss_fn(probs, ys)
+        loss = loss_fn(probs, ys) + reg * (W**2).mean()
         W.grad = None
         loss.backward()
         W.data -= lr * W.grad

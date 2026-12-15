@@ -85,3 +85,28 @@ def test_training_matches_counting(words, stoi, dataset):
     assert losses[-1] < losses[0]
     assert abs(losses[-1] - count_nll) < 0.05
     assert losses[-1] >= count_nll - 1e-3
+
+
+def fresh_W():
+    g = torch.Generator().manual_seed(2147483647)
+    return torch.randn((27, 27), generator=g, requires_grad=True)
+
+
+def test_reg_raises_nll_above_counting(words, stoi, dataset):
+    xs, ys = dataset
+    count_nll = nll(to_probs(count_bigrams(words, stoi)), words, stoi)
+    losses = train(fresh_W(), xs, ys, steps=200, lr=50, reg=0.01)
+    assert losses[-1] > count_nll
+
+
+def test_stronger_reg_means_higher_nll(dataset):
+    xs, ys = dataset
+    weak = train(fresh_W(), xs, ys, steps=200, lr=50, reg=0.01)
+    strong = train(fresh_W(), xs, ys, steps=200, lr=50, reg=1.0)
+    assert strong[-1] > weak[-1]
+
+
+def test_huge_reg_approaches_uniform(dataset):
+    xs, ys = dataset
+    losses = train(fresh_W(), xs, ys, steps=200, lr=50, reg=100.0)
+    assert abs(losses[-1] - math.log(27)) < 0.05
