@@ -108,5 +108,5 @@ def test_stronger_reg_means_higher_nll(dataset):
 
 def test_huge_reg_approaches_uniform(dataset):
     xs, ys = dataset
-    losses = train(fresh_W(), xs, ys, steps=200, lr=50, reg=100.0)
+    losses = train(fresh_W(), xs, ys, steps=200, lr=1, reg=100.0)
     assert abs(losses[-1] - math.log(27)) < 0.05
