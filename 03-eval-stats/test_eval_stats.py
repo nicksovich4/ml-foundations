@@ -1,0 +1,60 @@
+import math
+
+import pytest
+from eval_stats import mean_and_se, normal_ci
+from scipy import stats
+
+
+def make_pair(both, a_only, b_only, neither):
+    """Build two 0/1 result lists with the given agreement counts."""
+    a = [1] * both + [1] * a_only + [0] * b_only + [0] * neither
+    b = [1] * both + [0] * a_only + [1] * b_only + [0] * neither
+    return a, b
+
+
+def test_mean_and_se_simple():
+    results = [1, 1, 1, 0]  # 3 right out of 4
+    mean, se = mean_and_se(results)
+    assert mean == 0.75
+    assert se == pytest.approx(math.sqrt(0.75 * 0.25 / 4))
+
+
+def test_normal_ci_breaks_at_100_percent():
+    # 50/50 correct: the normal interval collapses to (1.0, 1.0). Assert that, to document the flaw.
+    results = [1] * 50
+    low, high = normal_ci(results)
+    assert low == 1.0
+    assert high == 1.0
+
+
+def test_normal_ci_exceeds_1_near_100_percent():
+    results = [1] * 49 + [0]
+    low, high = normal_ci(results)
+    assert high > 1.0
+
+
+def test_wilson_matches_scipy():
+    k, n = 50, 50
+    expected = stats.binomtest(k, n).proportion_ci(method="wilson")
+    # assert wilson_ci(k, n) ≈ (expected.low, expected.high)
+    pytest.fail("not written yet")
+
+
+def test_q3_unpaired_not_significant():
+    # 72% vs 68% on 200 questions, treated as independent:
+    # compute the difference / its SE and assert |z| < 1.96
+    pytest.fail("not written yet")
+
+
+def test_q3_paired():
+    a, b = make_pair(both=130, a_only=14, b_only=6, neither=50)  # 72% vs 68%
+    # check that mean(a) is 0.72 and mean(b) is 0.68
+    # paired SE should be smaller than the unpaired SE from the previous test
+    pytest.fail("not written yet")
+
+
+def test_mcnemar_matches_scipy():
+    a, b = make_pair(both=130, a_only=14, b_only=6, neither=50)
+    expected = stats.binomtest(14, 20, 0.5).pvalue
+    # assert mcnemar(a, b) ≈ expected
+    pytest.fail("not written yet")
