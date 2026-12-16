@@ -2,7 +2,7 @@ import itertools
 
 import torch
 import torch.nn.functional as F
-from bigram import build_vocab, load_words, to_probs
+from bigram import build_vocab, count_bigrams, load_words, to_probs
 
 
 def build_dataset(words, stoi):
@@ -45,6 +45,30 @@ def train(W, xs, ys, steps, lr, reg=0.0):
     return losses
 
 
+def sample(W, itos, n, seed=2147483647):
+    g = torch.Generator().manual_seed(seed)
+    names = []
+
+    for _ in range(n):
+        c = ""
+        ix = 0
+        name = ""
+
+        with torch.no_grad():
+            while c != ".":
+                name += c
+                probs = forward(W, torch.tensor([ix]))[0]
+                samples = torch.multinomial(
+                    probs, num_samples=1, replacement=True, generator=g
+                )
+                ix = samples.item()
+                c = itos[ix]
+
+            names.append(name)
+
+    return names
+
+
 if __name__ == "__main__":
     words = load_words()
     stoi, itos = build_vocab(words)
@@ -57,3 +81,8 @@ if __name__ == "__main__":
     for step in range(0, len(losses), 20):
         print(f"step {step:3d}  loss {losses[step]:.4f}")
     print(f"final loss: {losses[-1]:.4f}  (counting model: 2.4541)")
+
+    P_count = to_probs(count_bigrams(words, stoi))
+    P_nn = forward(W, torch.arange(27)).detach()
+    diff = (P_nn - P_count).abs()
+    print(diff.max(), diff.max(1).values)

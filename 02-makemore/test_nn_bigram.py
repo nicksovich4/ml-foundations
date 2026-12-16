@@ -110,3 +110,22 @@ def test_huge_reg_approaches_uniform(dataset):
     xs, ys = dataset
     losses = train(fresh_W(), xs, ys, steps=200, lr=1, reg=100.0)
     assert abs(losses[-1] - math.log(27)) < 0.05
+
+
+def test_trained_probs_match_counting(words, stoi, dataset):
+    xs, ys = dataset
+    counts = count_bigrams(words, stoi)
+    P_count = to_probs(counts)
+
+    W = fresh_W()
+    train(W, xs, ys, steps=200, lr=50)
+    with torch.no_grad():
+        P_nn = forward(W, torch.arange(27))
+
+    diff = (P_nn - P_count).abs()
+    common_rows = (
+        counts.sum(1).topk(5).indices
+    )  # the 5 most frequent current characters
+
+    assert diff.max() < 0.1
+    assert diff[common_rows].max() < 0.01
