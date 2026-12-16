@@ -1,7 +1,7 @@
 import math
 
 import pytest
-from eval_stats import mean_and_se, normal_ci
+from eval_stats import mean_and_se, normal_ci, wilson_ci
 from scipy import stats
 
 
@@ -29,15 +29,17 @@ def test_normal_ci_breaks_at_100_percent():
 
 def test_normal_ci_exceeds_1_near_100_percent():
     results = [1] * 49 + [0]
-    low, high = normal_ci(results)
+    _, high = normal_ci(results)
     assert high > 1.0
 
 
 def test_wilson_matches_scipy():
     k, n = 50, 50
     expected = stats.binomtest(k, n).proportion_ci(method="wilson")
-    # assert wilson_ci(k, n) ≈ (expected.low, expected.high)
-    pytest.fail("not written yet")
+    results = [1] * k + [0] * (n - k)
+    low, high = wilson_ci(results)
+    assert low == pytest.approx(expected.low, 1e-4)
+    assert high == pytest.approx(expected.high, 1e-4)
 
 
 def test_q3_unpaired_not_significant():
@@ -47,14 +49,14 @@ def test_q3_unpaired_not_significant():
 
 
 def test_q3_paired():
-    a, b = make_pair(both=130, a_only=14, b_only=6, neither=50)  # 72% vs 68%
+    # a, b = make_pair(both=130, a_only=14, b_only=6, neither=50)  # 72% vs 68%
     # check that mean(a) is 0.72 and mean(b) is 0.68
     # paired SE should be smaller than the unpaired SE from the previous test
     pytest.fail("not written yet")
 
 
 def test_mcnemar_matches_scipy():
-    a, b = make_pair(both=130, a_only=14, b_only=6, neither=50)
-    expected = stats.binomtest(14, 20, 0.5).pvalue
+    # a, b = make_pair(both=130, a_only=14, b_only=6, neither=50)
+    # expected = stats.binomtest(14, 20, 0.5).pvalue
     # assert mcnemar(a, b) ≈ expected
     pytest.fail("not written yet")
