@@ -1,7 +1,7 @@
 import math
 
 import pytest
-from eval_stats import mean_and_se, normal_ci, wilson_ci
+from eval_stats import mean_and_se, normal_ci, paired_difference, wilson_ci
 from scipy import stats
 
 
@@ -45,14 +45,35 @@ def test_wilson_matches_scipy():
 def test_q3_unpaired_not_significant():
     # 72% vs 68% on 200 questions, treated as independent:
     # compute the difference / its SE and assert |z| < 1.96
-    pytest.fail("not written yet")
+    a = [1] * 144 + [0] * 56  # (72%)
+    b = [1] * 136 + [0] * 64  # (68%)
+    mean_a, se_a = mean_and_se(a)
+    mean_b, se_b = mean_and_se(b)
+    mean_diff = mean_a - mean_b
+    se_diff = math.sqrt(se_a**2 + se_b**2)
+    z = mean_diff / se_diff
+    assert abs(z) < 1.96
 
 
 def test_q3_paired():
-    # a, b = make_pair(both=130, a_only=14, b_only=6, neither=50)  # 72% vs 68%
+    a, b = make_pair(both=130, a_only=14, b_only=6, neither=50)  # 72% vs 68%
     # check that mean(a) is 0.72 and mean(b) is 0.68
     # paired SE should be smaller than the unpaired SE from the previous test
-    pytest.fail("not written yet")
+
+    mean_a, se_a = mean_and_se(a)
+    mean_b, se_b = mean_and_se(b)
+    assert mean_a == pytest.approx(0.72)
+    assert mean_b == pytest.approx(0.68)
+
+    se_unpaired = math.sqrt(se_a**2 + se_b**2)
+
+    mean_paired, se_paired = paired_difference(a, b)
+
+    assert se_paired < se_unpaired
+    assert mean_paired == pytest.approx(0.04)
+
+    z_paired = mean_paired / se_paired
+    assert abs(z_paired) < 1.96
 
 
 def test_mcnemar_matches_scipy():

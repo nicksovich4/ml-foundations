@@ -33,6 +33,11 @@ def paired_difference(a, b):
     """a, b: 0/1 results for two models on the SAME questions.
     Return (mean difference, standard error) from per-question differences d_i = a_i - b_i."""
     # se = sample std of d / sqrt(n)
+    d = [ai - bi for ai, bi in zip(a, b)]
+    # did not reuse mean_and_se(d) because that function only works for a 0/1 variable
+    mean = statistics.mean(d)
+    se = statistics.stdev(d) / math.sqrt(len(d))
+    return (mean, se)
 
 
 def mcnemar(a, b):
