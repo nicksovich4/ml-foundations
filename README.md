@@ -14,6 +14,7 @@ I use ML frameworks every day. For my own understanding, I am rebuilding them un
 |---|-------|--------|--------|
 | 01 | A scalar autograd engine with backpropagation via topological sort, plus a small neural-net library (Neuron, Layer, MLP) and a gradient-descent training loop. | Gradients match PyTorch to within 1e-6, and an MLP trained on the two-moons dataset reaches 99% training accuracy and 100% accuracy on 50 held-out test points. | [01-micrograd](01-micrograd) |
 | 02 | A character-level bigram language model trained on names, built two ways: by counting, and as a one-layer neural net trained with gradient descent. | Both reach a loss of about 2.45 (vs. 3.30 for uniform guessing); the neural net converges to the counting model, and held-out loss is within 0.004 of training loss. | [02-makemore](02-makemore) |
+| 03 | Error bars for eval results: standard errors, confidence intervals, and paired tests for comparing two models. | In progress. | [03-eval-stats](03-eval-stats) |
 
 ## Run
 ```bash
