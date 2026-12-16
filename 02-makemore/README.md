@@ -23,6 +23,7 @@ uv run python 02-makemore/nn_bigram.py
 - L2 regularization (loss = NLL + λ·mean(W²); final training NLL after 200 steps, lr 50):
   λ = 0 → 2.4624, λ = 0.01 → 2.4830, λ = 1 → 2.8920. Stronger regularization pulls W toward 0, i.e. toward uniform (log 27 = 3.2958), so the training NLL rises: it's the neural-net equivalent of a bigger smoothing count.
   λ = 100 with lr 50 diverged to NaN: each step multiplies W by (1 − lr·2λ/729) ≈ −12.7, so weights flip sign and grow until exp overflows. Stable only when lr·λ < 729; with lr = 1 it settles at uniform.
+- Trained neural net vs. counting model, probability by probability: max gap 0.085, but concentrated in rare characters. The `q` row is off by up to 0.085, `x` by 0.034, while the `a` row matches to within 0.0001. Rare characters supply little gradient signal, so their rows of W barely move in 200 steps: models are least reliable on rare inputs.
 - Sample names: cexze, momasurailezitynn, konimittain, llayn, ka. Locally plausible, but one character of context can't track length or structure.
 
 ## What I got wrong (highlights; full list in `notes/`)
@@ -31,3 +32,7 @@ uv run python 02-makemore/nn_bigram.py
 - Held-out test hit infinite NLL: unseen bigrams have probability 0. Fixed with add-1 smoothing.
 - Held-out split wasn't random: `names.txt` isn't shuffled, so the last 10% differed from the rest (distribution shift). Fixed with a seeded shuffle.
 - Moving notebook code into functions: it silently relied on notebook globals (`sc`, `ec`) that didn't exist in the file.
+- Expected `xenc` to be a column vector; it's (228146, 27), one one-hot row per example.
+- Compared a loss against 1/27 (a probability) instead of log 27 (the uniform model's loss).
+- λ = 100 with lr = 50 diverged to NaN; worked out the stability limit lr·λ < 729 from the update rule.
+- Predicted trained probabilities within 0.0001 of the counting model; true only for common characters (overall max gap 0.085).
