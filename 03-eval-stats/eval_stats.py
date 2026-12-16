@@ -42,6 +42,27 @@ def paired_difference(a, b):
 
 def mcnemar(a, b):
     """Exact McNemar test. Only disagreements matter:
-    n01 = a right & b wrong, n10 = a wrong & b right.
     Under 'no difference', n01 ~ Binomial(n01 + n10, 0.5). Return the two-sided p-value."""
-    # use math.comb; p = min(1, 2 * P(X <= min(n01, n10)))
+
+    # a right and b wrong
+    n01 = sum(1 for ai, bi in zip(a, b) if ai == 1 and bi == 0)
+
+    # a wrong and b right
+    n10 = sum(1 for ai, bi in zip(a, b) if ai == 0 and bi == 1)
+
+    # number of total disagreements
+    m = n01 + n10
+
+    if m == 0:
+        return 1.0
+
+    # smaller count of the disagreements
+    k = min(n01, n10)
+
+    total = 0
+    for i in range(k + 1):
+        total += math.comb(m, i)
+
+    tail = total / 2**m
+
+    return min(1.0, 2 * tail)

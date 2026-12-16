@@ -1,7 +1,7 @@
 import math
 
 import pytest
-from eval_stats import mean_and_se, normal_ci, paired_difference, wilson_ci
+from eval_stats import mcnemar, mean_and_se, normal_ci, paired_difference, wilson_ci
 from scipy import stats
 
 
@@ -77,7 +77,6 @@ def test_q3_paired():
 
 
 def test_mcnemar_matches_scipy():
-    # a, b = make_pair(both=130, a_only=14, b_only=6, neither=50)
-    # expected = stats.binomtest(14, 20, 0.5).pvalue
-    # assert mcnemar(a, b) ≈ expected
-    pytest.fail("not written yet")
+    a, b = make_pair(both=130, a_only=14, b_only=6, neither=50)
+    expected = stats.binomtest(14, 20, 0.5).pvalue
+    assert mcnemar(a, b) == pytest.approx(expected)
