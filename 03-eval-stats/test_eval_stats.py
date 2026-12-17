@@ -80,3 +80,15 @@ def test_mcnemar_matches_scipy():
     a, b = make_pair(both=130, a_only=14, b_only=6, neither=50)
     expected = stats.binomtest(14, 20, 0.5).pvalue
     assert mcnemar(a, b) == pytest.approx(expected)
+
+
+def test_mcnemar_lopsided_disagreements_significant():
+    # Same 72% vs 68% as the Q3 example, but all 8 disagreements favor A
+    a, b = make_pair(both=136, a_only=8, b_only=0, neither=56)
+    mean_a, _ = mean_and_se(a)
+    mean_b, _ = mean_and_se(b)
+
+    assert mean_a == pytest.approx(0.72)
+    assert mean_b == pytest.approx(0.68)
+    assert mcnemar(a, b) == pytest.approx(stats.binomtest(8, 8, 0.5).pvalue)
+    assert mcnemar(a, b) < 0.05
