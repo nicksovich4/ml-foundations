@@ -1,17 +1,23 @@
 # 04 — makemore (MLP)
 
-A character-level MLP language model on the names dataset, following [Bengio et al., 2003](https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf), written from memory after Andrej Karpathy's Zero to Hero lecture "Building makemore Part 2: MLP" (TODO: link the video).
+A character-level MLP language model on the names dataset, following [Bengio et al., 2003](https://www.jmlr.org/papers/volume3/bengio03a/bengio03a.pdf), written from memory after Andrej Karpathy's Zero to Hero lecture [Building makemore Part 2: MLP](https://www.youtube.com/watch?v=TCH_1BHY58I).
 
 ## What's here
-- `mlp.py`: dataset with a fixed context window, embedding table, tanh hidden layer, cross-entropy loss, minibatch training, sampling
-- `test_mlp.py`: tests
-- `notes/`: derivations and what I got wrong
+- `mlp.py`: loading names, the vocabulary, the dataset (3-character context window), and a deduplicated, seeded 80/10/10 train/dev/test split by name. Model, training and sampling move here from the notebook as the lecture goes on.
+- `test_mlp.py`: dataset shapes, the first "emma" examples, split sizes, no name in two splits, and a deterministic split.
+- `makemore_mlp.ipynb`: building the model step by step: embeddings, hidden layer, loss, training loops and the learning-rate sweep.
 
 ## Run
 ```bash
 uv run pytest 04-makemore-mlp
-uv run python 04-makemore-mlp/mlp.py
 ```
+
+## Results so far
+- **Duplicates:** `names.txt` has 32,033 lines but only 29,494 unique names; 2,539 names appear twice. Without deduplication, one copy can land in training and the other in dev or test, so dev and test loss look better than they should.
+- **Saturation:** at initialization, 38% of hidden activations are saturated (|h| > 0.99). Revisit in Part 3.
+- **Numerical stability:** the hand-written loss breaks when 100 is added to the logits; `F.cross_entropy` doesn't.
+- **Minibatches:** a full-batch step takes 0.125 s and a 32-example minibatch step about 0.2 ms. About 2,000 minibatch steps reached a full-data loss of 2.56. That model trained on all the data, before the split, so it isn't a dev number.
+- **Learning rate:** the sweep from 10⁻³ to 10⁰ puts the bottom of the loss valley at about 10⁻¹ to 10⁻⁰·⁷, so lr ≈ 0.1–0.2.
 
 ## Results
 - Baseline to beat: bigram model held-out NLL 2.458 (from 02-makemore)
@@ -20,4 +26,9 @@ uv run python 04-makemore-mlp/mlp.py
 - Sample names: TODO
 
 ## What I got wrong
-- TODO
+- Split the names without deduplicating them. The no-overlap test caught 2,539 names that would have leaked across splits.
+- Used float cut points for list slices; they need `int()`.
+- Re-ran the import after editing `mlp.py`; the kernel kept the old module. Fix: restart, or `%autoreload 2`.
+- Wrote `+=` instead of `-=` in the update (gradient ascent), and applied the update only to the last parameter.
+- Forgot `requires_grad` after re-creating the parameters.
+- Plotted `loss` instead of `lossi`, and recorded the learning rates instead of their exponents in the sweep.
