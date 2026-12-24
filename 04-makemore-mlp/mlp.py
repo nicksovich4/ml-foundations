@@ -1,4 +1,4 @@
-# import random
+import random
 from pathlib import Path
 
 import torch
@@ -33,6 +33,20 @@ def build_dataset(words, stoi, block_size=BLOCK_SIZE):
             context = context[1:] + [ix]
 
     return torch.tensor(X), torch.tensor(Y)
+
+
+def split_words(words, seed=42, train_frac=0.8, dev_frac=0.1):
+    """Shuffle a copy of the names with a fixed seed and split into train/dev/test."""
+    unique = sorted(set(words))
+    random.Random(seed).shuffle(unique)
+    # compute the two cut points, return (train, dev, test)
+    num_words = len(set(words))
+    begin_dev = int(train_frac * num_words)
+    begin_test = int((train_frac + dev_frac) * num_words)
+    train = unique[0:begin_dev]
+    dev = unique[begin_dev:begin_test]
+    test = unique[begin_test:]
+    return (train, dev, test)
 
 
 # Later, as the lecture goes on:
