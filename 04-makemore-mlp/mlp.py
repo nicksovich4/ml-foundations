@@ -101,7 +101,31 @@ def train(params, X, Y, steps, lr, batch_size=32, seed=2147483647):
     return losses
 
 
-# def sample(params, itos, n) -> names
+def sample(params, itos, n, block_size=3, seed=2147483647):
+    g = torch.Generator().manual_seed(seed)
+
+    names = []
+
+    with torch.no_grad():
+        for i in range(n):
+            name_is_finished = False
+            context = [0] * block_size
+            name = ""
+            while not name_is_finished:
+                logits = forward(params, torch.tensor([context]))
+                probs = F.softmax(logits, dim=1)
+                next_char_index = torch.multinomial(
+                    probs, num_samples=1, generator=g
+                ).item()
+                context = context[1:] + [next_char_index]
+
+                if next_char_index != 0:
+                    name = name + itos[next_char_index]
+
+                name_is_finished = next_char_index == 0
+            names.append(name)
+
+    return names
 
 
 if __name__ == "__main__":

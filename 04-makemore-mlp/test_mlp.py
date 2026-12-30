@@ -1,4 +1,5 @@
 import math
+import string
 
 import pytest
 from mlp import (
@@ -8,6 +9,7 @@ from mlp import (
     forward,
     init_params,
     load_words,
+    sample,
     split_words,
     train,
 )
@@ -135,3 +137,41 @@ def test_train_is_deterministic(dataset):
     losses2 = train(params2, X[:2000], Y[:2000], steps=steps, lr=0.1, seed=123)
 
     assert losses == losses2
+
+
+def test_sample_only_lowercase_letters(words):
+    # untrained params are fine here; keep n small
+    _, itos = build_vocab(words)
+    params = init_params()
+    names = sample(params, itos, n=5)
+    # assert every name's characters are a subset of a-z (no "." inside)
+    for name in names:
+        assert set(name) <= set(string.ascii_lowercase)
+
+
+def test_sample_is_deterministic(words):
+    # same params + same seed -> identical lists; a different seed -> different list
+    _, itos = build_vocab(words)
+    params = init_params()
+
+    names_0 = sample(params, itos, n=5, seed=0)
+    names_0_again = sample(params, itos, n=5, seed=0)
+    names_1 = sample(params, itos, n=5, seed=1)
+
+    assert names_0 == names_0_again
+    assert names_0 != names_1
+
+
+def test_trained_sample_names_are_nonempty(words, dataset):
+    # train ~2,000 steps on X[:2000], Y[:2000], then sample ~10 names
+    X, Y = dataset
+    _, itos = build_vocab(words)
+    params = init_params()
+    steps = 2000
+    seed = 123
+    _ = train(params, X[:2000], Y[:2000], steps=steps, lr=0.1, seed=seed)
+    names = sample(params, itos, n=10, seed=seed)
+
+    # assert every name has length >= 1
+    for name in names:
+        assert len(name) > 0
