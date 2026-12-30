@@ -38,7 +38,7 @@ uv run pytest 04-makemore-mlp
 ## Results
 - Baseline to beat: bigram model held-out NLL 2.458 (from 02-makemore)
 - MLP dev NLL: 2.264 ± 0.011 over 10 seeds (emb 10, hidden 100, 20k steps at lr 0.1 then 10k at 0.01). The bigram's 2.458 came from a different held-out set, so the comparison isn't exact.
-- MLP test NLL (evaluated once, at the end): TODO
+- MLP test NLL (evaluated once, at the end): 2.273 ± 0.010 over 10 seeds (dev in the same run: 2.262 ± 0.010). The ± is seed-to-seed variation only, since all seeds were scored on the same test names.
 - Sample names (seed 0): dexze, loganuraila, kayda, malimi, tainellayk, katha, samiyah, jaler, gotai, moziellano, kerteda, kaley, mess, suen, aviyah, fobs, mhiniel, vtahlas, dash, del. 14 of 20 are new names; 4 are training names; aviyah (dev) and kayda (test) were never seen in training. Still wrong: odd openings (vtahlas) and names that run on (loganuraila), since 3 characters of context can't track length.
 
 ## What I got wrong
